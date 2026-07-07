@@ -10,12 +10,18 @@ class TransactionController extends Controller
 {
     public function index()
     {
+        $month = request('month', now()->format('Y-m'));
+
         $transactions = request()->user()->transactions()
             ->with('category')
+            ->whereYear('transaction_date', substr($month, 0, 4))
+            ->whereMonth('transaction_date', substr($month, 5, 2))
             ->latest('transaction_date')
             ->paginate(15);
 
-        return view('transactions.index', compact('transactions'));
+        $categories = request()->user()->categories()->orderBy('name')->get();
+
+        return view('transactions.index', compact('transactions', 'categories', 'month'));
     }
 
     public function store(StoreTransactionRequest $request)
